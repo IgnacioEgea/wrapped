@@ -1,6 +1,6 @@
 // Genera archivos de ejemplo en public/samples con el formato real de cada exportación.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { makeSpotifyDemo, makeNetflixDemo } from '../src/demo.js';
+import { makeSpotifyDemo, makeNetflixDemo, makeYouTubeDemo } from '../src/demo.js';
 import { zipSync, strToU8 } from 'fflate';
 
 const dir = new URL('../public/samples/', import.meta.url);
@@ -35,4 +35,7 @@ for (const line of netflix.split('\n').slice(1)) {
   simple.push(`${m[4]},"${+m[3]}/${+m[2]}/${m[1].slice(2)}"`);
 }
 writeFileSync(new URL('NetflixViewingHistory.csv', dir), simple.join('\n'));
+const yt = makeYouTubeDemo();
+writeFileSync(new URL('watch-history.json', dir), JSON.stringify(yt, null, 2));
+console.log('YouTube:', yt.length, 'entradas');
 console.log('Muestras generadas:', spotify.length, 'escuchas,', netflix.split('\n').length - 1, 'filas de Netflix');

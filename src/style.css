@@ -197,6 +197,7 @@ button.navlink:hover { color: var(--fg); }
 .platform-card svg { grid-row: 1 / 3; grid-column: 2; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .pc-spotify { background: var(--lime); color: #0b0b0f; }
 .pc-netflix { background: var(--orange); color: #fff; }
+.pc-youtube { background: var(--pink); color: #fff; }
 
 .samples { margin-bottom: 64px; }
 .samples p { color: var(--fg-dim); margin: 8px 0 16px; }
@@ -211,11 +212,13 @@ button.navlink:hover { color: var(--fg); }
 .guide h1 { font-size: clamp(42px, 7vw, 76px); }
 .back { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-dim); text-decoration: none; font-size: 14px; margin-bottom: 24px; }
 .back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 28px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 28px; }
 .tab { display: flex; flex-direction: column; padding: 16px 18px; border-radius: 18px; text-decoration: none; font-family: var(--display); font-size: 24px; font-weight: 750; letter-spacing: -0.03em; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); transition: background .2s; }
 .tab small { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0; opacity: .75; }
 .tab-spotify[aria-selected="true"] { background: var(--lime); color: #0b0b0f; }
 .tab-netflix[aria-selected="true"] { background: var(--orange); color: #fff; }
+.tab-youtube[aria-selected="true"] { background: var(--pink); color: #fff; }
+.steps-youtube .step-n { color: var(--pink); }
 .steps { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 12px; }
 .steps li { display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 18px; border-radius: 18px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); animation: rise .5s both; animation-delay: calc(var(--i) * 70ms); }
 .step-n { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 22px; background: rgba(255,255,255,.08); }
@@ -427,5 +430,7 @@ body[data-view="story"] { overflow: hidden; }
   .story-actions .btn { height: 42px; padding: 0 14px; font-size: 14px; }
   .select { height: 34px; font-size: 12px; padding: 0 10px; }
   .select span { display: none; }
+  .tab { font-size: 18px; padding: 12px; }
+  .tab small { font-size: 11px; }
   .selectors { flex-wrap: nowrap; }
 }

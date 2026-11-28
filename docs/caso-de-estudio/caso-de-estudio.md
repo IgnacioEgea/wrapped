@@ -44,7 +44,8 @@ Para la v1 tomé estas decisiones:
 
 | Decisión | Por qué |
 |---|---|
-| **Spotify + Netflix** (YouTube queda para la v2, Steam se descarta) | Música y series cubren los dos hábitos más compartidos. Sus exportaciones son fiables. |
+| **Spotify + Netflix**, y después **YouTube** | Música, series y vídeo cubren los hábitos más compartidos, y sus exportaciones son fiables. |
+| **Sin Twitch, Steam ni consolas** | Los estudié: Steam solo da horas totales por juego, sin fechas; PlayStation y Twitch se piden por carta y tardan semanas o meses, con formatos sin documentar; Xbox y Nintendo no exportan historial. Sin fechas no hay racha ni «último año». |
 | **7 pantallas fijas** | Es un arco narrativo completo (inicio, datos fuertes, curiosidad, cierre) sin cansar. |
 | **Último año por defecto**, con selector de años y de todo el historial | El último año es lo que la gente espera de un *Wrapped*; el resto es para curiosos. |
 | **Sin cuentas, sin amigos, sin backend** | Cada una de esas funciones obligaría a guardar datos personales en un servidor. |
@@ -59,6 +60,7 @@ Antes de dibujar nada estudié qué entrega cada plataforma, porque eso marca qu
 - **Spotify, datos de cuenta:** solo el último año y con menos detalle.
 - **Netflix, ViewingActivity.csv:** hora de inicio, duración, perfil y título. Incluye tráileres y avances que hay que filtrar.
 - **Netflix, historial rápido:** solo el título y la fecha. **No tiene hora ni duración.**
+- **YouTube (Google Takeout):** cada vídeo abierto, con canal y hora exacta, pero **sin cuánto se vio**. Además, Takeout lo exporta por defecto en HTML.
 
 Ese último caso fue clave. En lugar de rechazar el archivo, la web **estima** la duración (45 minutos por episodio y 105 por película), **lo dice en la propia tarjeta** y oculta la gráfica de horas, porque ese dato no existe.
 
@@ -127,13 +129,14 @@ La privacidad tampoco se esconde en un pie de página. Está en la portada, en e
 - **Detectar el formato automáticamente.** Se puede soltar un .zip, varios JSON o un CSV, y la web identifica la plataforma y la variante por su estructura, no por el nombre del archivo. Además elimina duplicados si se sube dos veces lo mismo.
 - **Las fechas de Netflix.** El historial rápido usa el formato de fecha del país de la cuenta (`31/12/24` o `12/31/24`). El orden día/mes se deduce analizando el archivo entero.
 - **Series frente a películas.** Netflix solo da un título del tipo «Serie: Temporada 1: Episodio 3». Una heurística, que funciona en varios idiomas, separa serie y episodio sin confundir películas con dos puntos en el título, como *Glass Onion: Un misterio de Knives Out*.
+- **YouTube sin duraciones.** La cifra protagonista pasa a ser «vídeos vistos» y las horas se muestran como estimación. Se filtran anuncios, búsquedas y vídeos eliminados, y se limpia el «Has visto…» del título en varios idiomas. Si alguien sube el historial en HTML, la web lo detecta y explica cómo pedirlo en JSON.
 - **Contar como cuenta Spotify.** Las escuchas de menos de 30 segundos no suman al top de canciones.
 - **Exportación fiel.** Cada tarjeta se renderiza aparte a 1080×1350, sin animaciones, con los colores incrustados para que la imagen sea idéntica a la pantalla.
 - **Ligera.** Unos 33 kB de JavaScript comprimido, sin framework.
 
 ## 8. Resultado
 
-- Una web publicada que convierte cuatro formatos de exportación distintos en una historia de 7 pantallas.
+- Una web publicada que convierte cinco formatos de exportación distintos, de tres plataformas, en una historia de 7 pantallas.
 - Imágenes listas para LinkedIn, que se descargan una a una o todas en un .zip.
 - Español e inglés, modo demo y archivos de ejemplo para probarla sin datos propios.
 - Privacidad que no depende de confiar en mí: la impone el navegador.
@@ -148,7 +151,6 @@ La privacidad tampoco se esconde en un pie de página. Está en la portada, en e
 - **La privacidad también es una experiencia.** Contarla y hacerla comprobable genera más confianza que cualquier política de privacidad.
 
 **Próximos pasos (v2)**
-- YouTube como tercera plataforma.
 - Comparar periodos («este año frente al anterior»).
 - Más tipos de datos curiosos y equivalencias.
 

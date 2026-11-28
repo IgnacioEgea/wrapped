@@ -192,3 +192,67 @@ export function makeNetflixDemo({ end = new Date(2025, 10, 20), months = 26, see
   }
   return lines.join('\n');
 }
+
+// ---------- YouTube (Google Takeout, watch-history.json) ----------
+const YT_CHANNELS = [
+  ['Kurzgesagt – In a Nutshell', ['¿Qué pasaría si la Tierra dejara de girar?', 'El agujero negro más grande del universo', 'Por qué el aburrimiento es bueno para ti', 'La vida en Marte en 100 años']],
+  ['DotCSV', ['Así funciona de verdad la IA generativa', 'Los modelos de lenguaje, explicados', '¿Puede una IA diseñar mejor que tú?', 'Probamos el nuevo modelo de vídeo']],
+  ['Jaime Altozano', ['Por qué esta canción engancha tanto', 'Analizando la banda sonora de Interstellar', 'La armonía de MOTOMAMI', 'Reaccionando a vuestras composiciones']],
+  ['The Futur', ['How to price your design work', 'Portfolio review: junior designers', 'The 3 rules of typography', 'Stop designing for other designers']],
+  ['Veritasium', ['The most misunderstood concept in physics', 'Why no one has measured the speed of light', 'The surprising genius of sewing machines']],
+  ['Ibai', ['La Velada: el resumen', 'Charlando con invitados sorpresa', 'Reaccionando a los mejores clips']],
+  ['Quantum Fracture', ['La paradoja que rompió la física', '¿Cuánto pesa una nube?', 'El experimento de la doble rendija']],
+  ['Flux Academy', ['Web design trends this year', 'I redesigned a website in 24 hours', 'Framer vs Webflow']],
+  ['Marques Brownlee', ['Smartphone awards', 'The best tech of the year', 'Reviewing the weirdest gadgets']],
+  ['La Revuelta', ['Entrevista completa: invitada de la semana', 'Lo mejor del programa', 'El momento más comentado']],
+];
+const YT_SUFFIX = ['explicado en 10 minutos', 'la historia completa', 'lo que nadie te cuenta', 'parte 2', 'parte 3', 'respondiendo a vuestras preguntas', 'directo completo', 'versión extendida', 'con invitado', 'el experimento', 'resumen', 'mi opinión sincera', 'Q&A', 'desde cero', 'en 2025'];
+const YT_MUSIC = [['Rosalía - Topic', ['DESPECHÁ', 'SAOKO', 'LA FAMA']], ['Bad Bunny - Topic', ['Tití Me Preguntó', 'Monaco']], ['Lofi Girl', ['lofi hip hop radio - beats to relax/study to']]];
+
+export function makeYouTubeDemo({ end = new Date(2025, 10, 22), months = 18, seed = 23 } = {}) {
+  const r = rng(seed);
+  const out = [];
+  const start = new Date(end); start.setMonth(start.getMonth() - months);
+  const base = YT_CHANNELS.map((_, i) => 1 / Math.pow(i + 1.5, 0.9));
+  const id = () => Math.floor(r() * 36 ** 8).toString(36).padStart(8, 'x') + 'Ab1';
+  const ids = new Map();
+  const urlFor = (k) => { if (!ids.has(k)) ids.set(k, id()); return 'https://www.youtube.com/watch?v=' + ids.get(k); };
+  for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
+    const weekend = d.getDay() === 0 || d.getDay() === 6;
+    if (r() < 0.07) continue;
+    const sessions = 1 + Math.floor(r() * (weekend ? 3 : 2));
+    for (let si = 0; si < sessions; si++) {
+      const h = weekend ? 11 + r() * 13 : r() < 0.35 ? 14 + r() * 2 : 21 + r() * 4;
+      let ts = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() + h * 3600e3;
+      const music = r() < 0.05;
+      const n = music ? 2 + Math.floor(r() * 5) : 1 + Math.floor(r() * (weekend ? 7 : 4));
+      const loop = r() < 0.02;
+      let fixed = null;
+      for (let k = 0; k < n; k++) {
+        let ch, title, header;
+        if (music) {
+          const [c, songs] = YT_MUSIC[Math.floor(r() * YT_MUSIC.length)];
+          ch = c; title = songs[Math.floor(r() * songs.length)]; header = 'YouTube Music';
+        } else {
+          const pick = fixed || weighted(r, YT_CHANNELS, (c) => base[YT_CHANNELS.indexOf(c)]);
+          ch = pick[0]; title = fixed ? fixed[2] : pick[1][Math.floor(r() * pick[1].length)] + (r() < 0.12 ? '' : ' | ' + YT_SUFFIX[Math.floor(r() * YT_SUFFIX.length)]); header = 'YouTube';
+          if (loop && !fixed) fixed = [pick[0], pick[1], title];
+        }
+        out.push({
+          header,
+          title: 'Has visto ' + title,
+          titleUrl: urlFor(ch + title),
+          subtitles: [{ name: ch, url: 'https://www.youtube.com/channel/UC' + id() }],
+          time: new Date(ts).toISOString(),
+          products: ['YouTube'],
+          activityControls: ['Historial de reproducciones de YouTube'],
+        });
+        ts += (music ? 3.5 : 4 + r() * 14) * 60e3;
+      }
+      // Un anuncio que debe ignorarse
+      if (r() < 0.1) out.push({ header: 'YouTube', title: 'Has visto Anuncio de ejemplo', titleUrl: urlFor('ad'), time: new Date(ts).toISOString(), products: ['YouTube'], details: [{ name: 'From Google Ads' }], activityControls: ['Historial de reproducciones de YouTube'] });
+    }
+  }
+  // Takeout ordena de más reciente a más antiguo
+  return out.reverse();
+}

@@ -3,6 +3,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { parseSpotify, looksLikeSpotify } from './spotify.js';
 import { parseNetflix, looksLikeNetflix } from './netflix.js';
 import { parseCSV } from './csv.js';
+import { parseYouTube, looksLikeYouTube, looksLikeYouTubeHtml } from './youtube.js';
 
 async function readEntries(file) {
   const name = file.name || 'archivo';
@@ -10,7 +11,7 @@ async function readEntries(file) {
   // ZIP: firma PK\x03\x04
   if (buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04) {
     const files = unzipSync(buf, {
-      filter: (f) => /\.(json|csv)$/i.test(f.name) && !/__MACOSX/.test(f.name),
+      filter: (f) => /\.(json|csv|html)$/i.test(f.name) && !/__MACOSX/.test(f.name),
     });
     return Object.entries(files).map(([n, data]) => ({ name: n, text: strFromU8(data) }));
   }
@@ -23,9 +24,11 @@ export function parseText(name, text, opts) {
     try {
       const json = JSON.parse(trimmed);
       if (looksLikeSpotify(json)) return parseSpotify(json);
+      if (looksLikeYouTube(json)) return parseYouTube(json);
     } catch { /* no es JSON válido */ }
     return null;
   }
+  if (/^<(!doctype|html)/i.test(trimmed)) return looksLikeYouTubeHtml(trimmed) ? { platform: 'youtube', variant: 'html', events: [], html: true } : null;
   const firstLine = parseCSV(trimmed.split(/\r?\n/, 1)[0] || '')[0] || [];
   if (looksLikeNetflix(firstLine.map((h) => h.trim()))) return parseNetflix(trimmed, opts);
   return null;
@@ -35,16 +38,18 @@ export function parseText(name, text, opts) {
 export async function parseFiles(fileList, opts = {}) {
   const results = [];
   const ignored = [];
+  let sawYouTubeHtml = false;
   for (const file of fileList) {
     let entries;
     try { entries = await readEntries(file); } catch { ignored.push(file.name); continue; }
     for (const e of entries) {
       const r = parseText(e.name, e.text, opts);
-      if (r && r.events.length) results.push({ ...r, file: e.name });
+      if (r && r.html) { sawYouTubeHtml = true; ignored.push(e.name); }
+      else if (r && r.events.length) results.push({ ...r, file: e.name });
       else ignored.push(e.name);
     }
   }
-  if (!results.length) return { error: 'unrecognized', ignored };
+  if (!results.length) return { error: sawYouTubeHtml ? 'youtube_html' : 'unrecognized', ignored };
   // Si hay mezcla de plataformas, nos quedamos con la que tenga más eventos.
   const by = {};
   for (const r of results) (by[r.platform] ||= []).push(r);

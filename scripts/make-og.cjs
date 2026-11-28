@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
       <div class="og-copy">
         <span class="logo">wrapped.</span>
         <h1>Tu año,<em>en 7 pantallas.</em></h1>
-        <p>Tu Spotify o Netflix, listo para compartir.</p>
+        <p>Spotify · Netflix · YouTube</p>
         <span class="badge"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="11" rx="2.5"/></svg>100% en tu navegador · tus datos no salen</span>
       </div>
       <div class="og-art"><div class="stack">${cards}</div></div>

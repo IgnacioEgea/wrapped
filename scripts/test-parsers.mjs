@@ -4,6 +4,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import assert from 'node:assert/strict';
 import { parseText } from '../src/parsers/detect.js';
 import { splitTitle } from '../src/parsers/netflix.js';
+import { cleanTitle } from '../src/parsers/youtube.js';
 import { computeStats, getPeriods } from '../src/stats.js';
 
 const s = (p) => new URL('../public/samples/' + p, import.meta.url);
@@ -35,4 +36,15 @@ assert.deepEqual(splitTitle('Glass Onion: Un misterio de Knives Out').kind, 'mov
 assert.deepEqual(splitTitle('Dark: Temporada 1: Secretos').group, 'Dark');
 assert.deepEqual(splitTitle('The Crown: Season 5: Queen Victoria Syndrome (Episode 1)').kind, 'episode');
 assert.deepEqual(splitTitle('Klaus').kind, 'movie');
+const yt = parseText('watch-history.json', readFileSync(s('watch-history.json'), 'utf8'));
+assert.equal(yt.platform, 'youtube');
+assert.ok(!yt.events.some((e) => /Anuncio/.test(e.title)) && !yt.events.some((e) => /^Has visto/.test(e.title)));
+yt.events.sort((a, b) => a.t - b.t);
+const ys = computeStats(yt.events, 'youtube', getPeriods(yt.events)[0]);
+console.log('YouTube último año:', ys.count, 'vídeos;', ys.topGroups.map((g) => g.name).join(', '), '| racha', ys.streak.len, '| dato', ys.facts[0].id);
+assert.ok(ys.topTitles.length === 5 && ys.topGroups[0].count > 0);
+assert.equal(cleanTitle('Watched Never Gonna Give You Up'), 'Never Gonna Give You Up');
+assert.equal(cleanTitle('Rick Astley angesehen'), 'Rick Astley');
+const html = parseText('watch-history.html', '<!DOCTYPE html><html><body><a href="https://www.youtube.com/watch?v=abc">x</a></body></html>');
+assert.ok(html.html);
 console.log('OK: todas las comprobaciones pasan');

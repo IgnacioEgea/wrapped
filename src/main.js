@@ -5,7 +5,7 @@ import { t, getLang, setLang } from './i18n.js';
 import { parseFiles, parseText } from './parsers/detect.js';
 import { computeStats, getPeriods } from './stats.js';
 import { renderScreen, periodLabel, SCREEN_COUNT } from './story.js';
-import { makeSpotifyDemo, makeNetflixDemo } from './demo.js';
+import { makeSpotifyDemo, makeNetflixDemo, makeYouTubeDemo } from './demo.js';
 import { cardToBlob, shareOrDownload, zipCards, downloadBlob } from './export.js';
 
 const app = document.getElementById('app');
@@ -39,7 +39,7 @@ const icon = {
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('wrapped') && state.data) return renderStory();
-  if (h.startsWith('guia') || h.startsWith('guide')) return renderGuide(h.includes('netflix') ? 'netflix' : 'spotify');
+  if (h.startsWith('guia') || h.startsWith('guide')) return renderGuide(h.includes('netflix') ? 'netflix' : h.includes('youtube') ? 'youtube' : 'spotify');
   return renderHome();
 }
 window.addEventListener('hashchange', route);
@@ -94,6 +94,7 @@ function renderHome() {
           <span>${esc(t('demo_title'))}</span>
           <button class="btn btn-ghost" data-demo="spotify">${esc(t('demo_spotify'))}</button>
           <button class="btn btn-ghost" data-demo="netflix">${esc(t('demo_netflix'))}</button>
+          <button class="btn btn-ghost" data-demo="youtube">${esc(t('demo_youtube'))}</button>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true"><div class="stack">${previewCards()}</div></div>
@@ -127,7 +128,7 @@ function renderHome() {
     <section class="how">
       <h2>${esc(t('how_title'))}</h2>
       <ol>${t('how').map(([h, p], i) => `<li><span>${i + 1}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>
-      <p class="how-demo">${esc(t('how_demo'))} <button class="linklike" data-demo="spotify">${esc(t('demo_spotify'))}</button> · <button class="linklike" data-demo="netflix">${esc(t('demo_netflix'))}</button></p>
+      <p class="how-demo">${esc(t('how_demo'))} <button class="linklike" data-demo="spotify">${esc(t('demo_spotify'))}</button> · <button class="linklike" data-demo="netflix">${esc(t('demo_netflix'))}</button> · <button class="linklike" data-demo="youtube">${esc(t('demo_youtube'))}</button></p>
     </section>
 
     <section class="nodata">
@@ -138,6 +139,7 @@ function renderHome() {
       <div class="nodata-links">
         <a class="platform-card pc-spotify" href="#/guia/spotify"><b>Spotify</b><span>${esc(t('guide_spotify_time'))}</span>${icon.right}</a>
         <a class="platform-card pc-netflix" href="#/guia/netflix"><b>Netflix</b><span>${esc(t('guide_netflix_time'))}</span>${icon.right}</a>
+        <a class="platform-card pc-youtube" href="#/guia/youtube"><b>YouTube</b><span>${esc(t('guide_youtube_time'))}</span>${icon.right}</a>
       </div>
     </section>
 
@@ -149,6 +151,7 @@ function renderHome() {
         <a href="samples/StreamingHistory_music_0.json" download>StreamingHistory_music_0.json</a>
         <a href="samples/ViewingActivity.csv" download>ViewingActivity.csv</a>
         <a href="samples/NetflixViewingHistory.csv" download>NetflixViewingHistory.csv</a>
+        <a href="samples/watch-history.json" download>watch-history.json</a>
       </div>
     </section>
     <section class="faq">
@@ -182,7 +185,7 @@ function bindDrop() {
     try {
       const res = await parseFiles([...files], { preferDayFirst: getLang() === 'es' });
       if (res.error) {
-        status.textContent = t('drop_error');
+        status.textContent = t(res.error === 'youtube_html' ? 'drop_error_youtube_html' : 'drop_error');
         status.className = 'drop-status error';
         return;
       }
@@ -205,7 +208,9 @@ function bindDrop() {
 function loadDemo(platform) {
   const parsed = platform === 'spotify'
     ? parseText('demo.json', JSON.stringify(makeSpotifyDemo()))
-    : parseText('ViewingActivity.csv', makeNetflixDemo());
+    : platform === 'youtube'
+      ? parseText('watch-history.json', JSON.stringify(makeYouTubeDemo()))
+      : parseText('ViewingActivity.csv', makeNetflixDemo());
   parsed.events.sort((a, b) => a.t - b.t);
   startStory({ platform, events: parsed.events, profiles: parsed.profiles || [], demo: true });
 }
@@ -252,6 +257,7 @@ function renderGuide(which) {
     <div class="tabs" role="tablist">
       <a role="tab" class="tab tab-spotify" aria-selected="${which === 'spotify'}" href="#/guia/spotify">Spotify<small>${esc(t('guide_spotify_time'))}</small></a>
       <a role="tab" class="tab tab-netflix" aria-selected="${which === 'netflix'}" href="#/guia/netflix">Netflix<small>${esc(t('guide_netflix_time'))}</small></a>
+      <a role="tab" class="tab tab-youtube" aria-selected="${which === 'youtube'}" href="#/guia/youtube">YouTube<small>${esc(t('guide_youtube_time'))}</small></a>
     </div>
     <ol class="steps steps-${which}">
       ${steps.map(([title, body], i) => `<li style="--i:${i}"><span class="step-n">${i + 1}</span><div><h3>${esc(title)}</h3><p>${body}</p></div></li>`).join('')}
@@ -353,10 +359,11 @@ function renderActions() {
   const i = state.screen;
   const s = state.stats;
   let extra = '';
-  if (!s.empty && i === 2 && state.data.platform === 'spotify') {
+  if (!s.empty && i === 2 && (state.data.platform === 'spotify' || state.data.platform === 'youtube')) {
+    const yt = state.data.platform === 'youtube';
     extra = `<div class="seg" role="group">
-      <button data-tab="artists" aria-pressed="${state.tab === 'artists'}">${esc(t('story_tab_artists'))}</button>
-      <button data-tab="songs" aria-pressed="${state.tab === 'songs'}">${esc(t('story_tab_songs'))}</button></div>`;
+      <button data-tab="artists" aria-pressed="${state.tab === 'artists'}">${esc(t(yt ? 'story_tab_channels' : 'story_tab_artists'))}</button>
+      <button data-tab="songs" aria-pressed="${state.tab === 'songs'}">${esc(t(yt ? 'story_tab_videos' : 'story_tab_songs'))}</button></div>`;
   }
   if (!s.empty && i === 5 && s.facts.length > 1) extra = `<button class="btn btn-ghost" id="fact">${icon.dice}${esc(t('story_other_fact'))}</button>`;
   const touch = matchMedia('(pointer: coarse)').matches && navigator.canShare;

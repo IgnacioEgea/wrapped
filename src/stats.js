@@ -35,6 +35,8 @@ function topBy(map, n, key) {
 export function computeStats(allEvents, platform, period) {
   const events = allEvents.filter((e) => e.t >= period.from && e.t < period.to);
   const isMusic = platform === 'spotify';
+  const isYT = platform === 'youtube';
+  const hasTitles = isMusic || isYT;
   const s = { platform, period, count: events.length, empty: events.length === 0 };
   if (s.empty) return s;
 
@@ -47,6 +49,7 @@ export function computeStats(allEvents, platform, period) {
   s.minutes = Math.round(s.totalMs / 60000);
   s.musicMs = events.filter((e) => e.kind === 'music').reduce((a, e) => a + e.ms, 0);
   s.podcastMs = events.filter((e) => e.kind === 'podcast').reduce((a, e) => a + e.ms, 0);
+  if (isYT) s.ytMusic = events.filter((e) => e.kind === 'music').length;
 
   // Agrupar por artista/serie y por canción/título
   const groups = new Map();
@@ -57,19 +60,19 @@ export function computeStats(allEvents, platform, period) {
     const g = groups.get(e.group) || { name: e.group, ms: 0, count: 0, kind: e.kind, titles: new Set() };
     g.ms += e.ms; g.count++; g.titles.add(e.title);
     groups.set(e.group, g);
-    if (isMusic) {
+    if (hasTitles) {
       const k = e.title + '\u0000' + e.group;
       const tt = titles.get(k) || { name: e.title, group: e.group, ms: 0, count: 0 };
       tt.ms += e.ms;
-      if (e.ms >= 30000) tt.count++;
+      if (isYT || e.ms >= 30000) tt.count++;
       titles.set(k, tt);
     }
   }
-  s.topGroups = topBy(groups, 5, 'ms').map((g) => ({ name: g.name, ms: g.ms, count: g.count, kind: g.kind, distinct: g.titles.size }));
-  s.topTitles = isMusic ? topBy(titles, 5, 'count') : [];
+  s.topGroups = topBy(groups, 5, isYT ? 'count' : 'ms').map((g) => ({ name: g.name, ms: g.ms, count: g.count, kind: g.kind, distinct: g.titles.size }));
+  s.topTitles = hasTitles ? topBy(titles, 5, 'count') : [];
   s.distinctGroups = groups.size;
-  s.distinctTitles = isMusic ? titles.size : events.length;
-  if (!isMusic) {
+  s.distinctTitles = hasTitles ? titles.size : events.length;
+  if (!hasTitles) {
     s.episodes = events.filter((e) => e.kind === 'episode').length;
     s.movies = events.filter((e) => e.kind === 'movie').length;
   }
@@ -88,12 +91,14 @@ export function computeStats(allEvents, platform, period) {
   s.weekday = new Array(7).fill(0);
   s.hour = new Array(24).fill(0);
   const perDay = new Map();
+  const perDayCount = new Map();
   for (const e of events) {
     const d = new Date(e.t);
     s.weekday[(d.getDay() + 6) % 7] += e.ms;
     if (s.hasTime) s.hour[d.getHours()] += e.ms;
     const di = dayIndex(e.t);
     perDay.set(di, (perDay.get(di) || 0) + e.ms);
+    perDayCount.set(di, (perDayCount.get(di) || 0) + 1);
   }
   s.favWeekday = s.weekday.indexOf(Math.max(...s.weekday));
   s.favHour = s.hasTime ? s.hour.indexOf(Math.max(...s.hour)) : null;
@@ -118,10 +123,41 @@ export function computeStats(allEvents, platform, period) {
   // Día récord
   let peak = null;
   for (const [di, ms] of perDay) if (!peak || ms > peak.ms) peak = { di, ms };
-  s.peakDay = { date: dayFromIndex(peak.di), ms: peak.ms };
+  s.peakDay = { date: dayFromIndex(peak.di), ms: peak.ms, count: perDayCount.get(peak.di) };
+  if (isYT) {
+    let pc = null;
+    for (const [di, n] of perDayCount) if (!pc || n > pc.n) pc = { di, n };
+    s.peakCount = { date: dayFromIndex(pc.di), n: pc.n };
+  }
 
-  s.facts = buildFacts(events, s, isMusic);
+  s.facts = isYT ? buildYouTubeFacts(events, s) : buildFacts(events, s, isMusic);
   return s;
+}
+
+function buildYouTubeFacts(events, s) {
+  const facts = [];
+  const perDayTitle = new Map();
+  for (const e of events) {
+    const k = dayIndex(e.t) + '\u0000' + e.title + '\u0000' + e.group;
+    const v = perDayTitle.get(k) || { n: 0, e };
+    v.n++; perDayTitle.set(k, v);
+  }
+  let rep = null;
+  for (const [k, v] of perDayTitle) if (!rep || v.n > rep.n) rep = { ...v, di: +k.split('\u0000')[0] };
+  if (rep && rep.n >= 3) facts.push({ id: 'ytRepeat', n: rep.n, title: rep.e.title, group: rep.e.group, date: dayFromIndex(rep.di), score: rep.n / 3 });
+  if (s.hasTime) {
+    const night = s.hour.slice(0, 6).reduce((a, b) => a + b, 0) / s.totalMs;
+    if (night >= 0.08) facts.push({ id: 'ytNight', pct: night, score: night * 8 });
+  }
+  facts.push({ id: 'ytPeak', date: s.peakCount.date, n: s.peakCount.n, score: 1 + s.peakCount.n / 40 });
+  facts.push({ id: 'ytVariety', n: s.distinctGroups, titles: s.distinctTitles, score: 1.2 });
+  if (s.topGroups[0]) {
+    const share = s.topGroups[0].count / s.count;
+    facts.push({ id: 'ytLoyal', pct: share, name: s.topGroups[0].name, score: share * 12 });
+  }
+  if (s.ytMusic && s.ytMusic / s.count > 0.08) facts.push({ id: 'ytMusic', n: s.ytMusic, pct: s.ytMusic / s.count, score: 1.4 });
+  facts.push({ id: 'activeDays', n: s.activeDays, of: s.spanDays, score: s.activeDays / s.spanDays > 0.85 ? 2 : 0.9 });
+  return facts.sort((a, b) => b.score - a.score);
 }
 
 function buildFacts(events, s, isMusic) {
