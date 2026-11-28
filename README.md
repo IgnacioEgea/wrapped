@@ -73,6 +73,7 @@ npm run samples   # regenerate public/samples/
 ```
 
 Deploy anywhere static. `vercel.json` (Vercel) and `public/_headers` (Cloudflare Pages) ship the security headers.
+Open Graph tags need an absolute URL. It's filled in automatically on Vercel and Cloudflare Pages. For a custom domain, set `SITE_URL=https://your-domain` at build time.
 
 ---
 
