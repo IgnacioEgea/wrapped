@@ -111,11 +111,13 @@ svg { display: block; }
 
 .hero-art { position: relative; height: min(640px, 76vh); display: grid; place-items: center; }
 .stack { position: relative; width: min(330px, 70%); aspect-ratio: 4 / 5; }
-.stack .card { position: absolute; inset: 0; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,.5); animation: float 7s ease-in-out infinite; }
-.stack .card:nth-child(1) { transform: translate(-38%, -6%) rotate(-9deg); animation-delay: -2s; }
-.stack .card:nth-child(2) { transform: translate(34%, 10%) rotate(7deg); animation-delay: -4s; }
-.stack .card:nth-child(3) { transform: translate(0, -2%) rotate(-1deg); z-index: 2; }
-@keyframes float { 50% { translate: 0 -12px; } }
+/* Las tarjetas se abren en abanico una sola vez al cargar y luego quedan quietas.
+   (Una animación continua hacía temblar el texto rotado en algunas pantallas.) */
+.stack .card { position: absolute; inset: 0; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,.5); backface-visibility: hidden; animation: fan .9s cubic-bezier(.2,.8,.2,1) both; }
+.stack .card:nth-child(1) { --t: translate(-38%, -6%) rotate(-9deg); transform: var(--t); animation-delay: .15s; }
+.stack .card:nth-child(2) { --t: translate(34%, 10%) rotate(7deg); transform: var(--t); animation-delay: .25s; }
+.stack .card:nth-child(3) { --t: translate(0, -2%) rotate(-1deg); transform: var(--t); z-index: 2; animation-delay: .05s; }
+@keyframes fan { from { transform: translate(0, 4%) rotate(0deg) scale(.96); opacity: 0; } to { transform: var(--t); opacity: 1; } }
 @keyframes pulse { 50% { transform: scale(1.12); } }
 
 .privacy-band {
