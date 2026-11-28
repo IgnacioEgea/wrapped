@@ -3,7 +3,7 @@
 **Caso de estudio · Ignacio Egea**
 Diseño interactivo · Visualización de datos · Desarrollo front-end
 
-[Ver la web](#) · [Código en GitHub](https://github.com/IgnacioEgea/wrapped)
+[Ver la web](https://wrapped-three-rho.vercel.app) · [Código en GitHub](https://github.com/IgnacioEgea/wrapped)
 
 ![wrapped.: tu año en 7 pantallas](img/og.png)
 
