@@ -2,7 +2,7 @@
 
 **Your Spotify or Netflix year, in 7 shareable screens, computed 100% in your browser.**
 
-[Live demo](#) · [Versión en español](#español)
+[Live demo](#) · [Case study (ES)](docs/caso-de-estudio/caso-de-estudio.md) · [Versión en español](#español)
 
 ![Six of the seven story screens generated from demo data](docs/screens.png)
 
