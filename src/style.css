@@ -382,5 +382,7 @@ body[data-view="story"] { overflow: hidden; }
   .hint { display: none; }
   .story-actions { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .story-actions .btn { height: 42px; padding: 0 14px; font-size: 14px; }
-  .select { height: 34px; font-size: 12px; }
+  .select { height: 34px; font-size: 12px; padding: 0 10px; }
+  .select span { display: none; }
+  .selectors { flex-wrap: nowrap; }
 }
