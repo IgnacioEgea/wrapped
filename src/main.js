@@ -47,7 +47,7 @@ window.addEventListener('hashchange', route);
 function topbar(extra = '') {
   return `<header class="topbar">
     <a class="logo" href="#/">${t('brand')}</a>
-    <nav>${extra}<a class="navlink" href="#/guia">${esc(t('nav_guide'))}</a>${langToggle()}</nav>
+    <nav>${extra}<button class="navlink linklike" data-scroll="que-es">${esc(t('nav_what'))}</button><a class="navlink" href="#/guia">${esc(t('nav_guide'))}</a>${langToggle()}</nav>
   </header>`;
 }
 function langToggle() {
@@ -99,6 +99,19 @@ function renderHome() {
       <div class="hero-art" aria-hidden="true"><div class="stack">${previewCards()}</div></div>
     </section>
 
+    <section class="what" id="que-es">
+      <div class="what-intro">
+        <p class="eyebrow">${esc(t('what_kicker'))}</p>
+        <h2>${esc(t('what_title'))}</h2>
+        <p>${esc(t('what_body'))}</p>
+        <p class="what-platforms">${t('what_platforms')}</p>
+      </div>
+      <div class="why">
+        <h3 class="why-title">${esc(t('why_title'))}</h3>
+        <ul>${t('why').map(([h, p], i) => `<li class="why-${i + 1}"><h4>${esc(h)}</h4><p>${esc(p)}</p></li>`).join('')}</ul>
+      </div>
+    </section>
+
     <section class="privacy-band" id="privacidad">
       <div class="privacy-head">
         <span class="badge">${icon.lock}${esc(t('privacy_badge'))}</span>
@@ -113,11 +126,8 @@ function renderHome() {
 
     <section class="how">
       <h2>${esc(t('how_title'))}</h2>
-      <ol>
-        <li><span>1</span><h3>${esc(t('how_1_t'))}</h3><p>${esc(t('how_1'))}</p></li>
-        <li><span>2</span><h3>${esc(t('how_2_t'))}</h3><p>${esc(t('how_2'))}</p></li>
-        <li><span>3</span><h3>${esc(t('how_3_t'))}</h3><p>${esc(t('how_3'))}</p></li>
-      </ol>
+      <ol>${t('how').map(([h, p], i) => `<li><span>${i + 1}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('')}</ol>
+      <p class="how-demo">${esc(t('how_demo'))} <button class="linklike" data-demo="spotify">${esc(t('demo_spotify'))}</button> · <button class="linklike" data-demo="netflix">${esc(t('demo_netflix'))}</button></p>
     </section>
 
     <section class="nodata">
@@ -141,10 +151,21 @@ function renderHome() {
         <a href="samples/NetflixViewingHistory.csv" download>NetflixViewingHistory.csv</a>
       </div>
     </section>
+    <section class="faq">
+      <h2>${esc(t('faq_title'))}</h2>
+      <div class="faq-list">${t('faq').map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    </section>
+
+    <section class="about">
+      <h2>${esc(t('about_title'))}</h2>
+      <p>${esc(t('about_body'))}</p>
+      <a href="https://github.com/IgnacioEgea/wrapped" target="_blank" rel="noopener">${esc(t('about_code'))} ${icon.right}</a>
+    </section>
   </main>
   <footer class="site-foot"><span class="logo">${t('brand')}</span><span>${esc(t('footer'))}</span></footer>`;
   bindLang(app);
   bindDrop();
+  app.querySelectorAll('[data-scroll]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.scroll)?.scrollIntoView({ behavior: 'smooth' })));
   app.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => loadDemo(b.dataset.demo)));
   window.scrollTo(0, 0);
 }

@@ -10,6 +10,23 @@ Spotify Wrapped comes once a year, only for Spotify, and only on Spotify's terms
 
 ---
 
+## What it is, how it works, and why
+
+**What it is.** Spotify and Netflix keep a record of everything you play and watch, and by law (GDPR) they must give you a copy on request. That copy arrives as JSON/CSV files almost nobody can read. **wrapped.** turns them into 7 story screens: your hours, favourites, best moment of the week, longest streak and a fun fact. Version 1 supports **Spotify** (music and podcasts) and **Netflix** (shows and films) only.
+
+**How it works for users**
+1. **Pick a platform**: Spotify or Netflix.
+2. **Request your data** with the built-in step-by-step guide. On Netflix it downloads instantly. Spotify emails the full history within a few days.
+3. **Upload the file** as it arrives (even the .zip). It's processed in the browser and never sent anywhere.
+4. **Go through the 7 screens.** The last 12 months by default, or switch to a specific year or the whole history.
+5. **Download and share** each screen as a 1080×1350 image, or all 7 at once.
+
+No data yet? A demo mode with made-up data shows the whole experience.
+
+**What it's for**
+- *For users:* curiosity and fun. You get your own Wrapped whenever you like, including for Netflix, which doesn't have one, without handing your data to anyone, plus images ready to share.
+- *As a project:* it shows end-to-end work with real-world messy data (four export formats), data visualisation and storytelling, interaction design for mobile and social sharing, and privacy by design that can actually be verified.
+
 ## Features
 
 - **Drop in your export, and the format is detected for you.** Spotify `.zip` / `.json` (extended or basic history) and Netflix `.csv` (full `ViewingActivity` or the quick `NetflixViewingHistory`). You can drop several files at once. Duplicates and trailers are filtered out.
@@ -81,22 +98,31 @@ Open Graph tags need an absolute URL. It's filled in automatically on Vercel and
 
 **Tu año en Spotify o Netflix en 7 pantallas para compartir, calculado al 100 % en tu navegador.**
 
-Subes la exportación de tus datos (Spotify `.zip`/`.json`, Netflix `.csv`) y la web detecta el formato sola. Te genera 7 pantallas tipo historia:
+**Qué es.** Spotify y Netflix guardan todo lo que escuchas y ves, y por ley (RGPD) te tienen que dar una copia si la pides. Llega como archivos JSON/CSV que casi nadie sabe leer. wrapped. los convierte en 7 pantallas tipo historia. La v1 funciona solo con **Spotify** (música y pódcast) y **Netflix** (series y películas).
 
-1. Portada con el periodo y el aviso de privacidad
-2. Horas totales con equivalencias
-3. Top 5
-4. Día y hora favoritos
-5. Racha más larga
-6. Dato curioso
-7. Resumen final
+**Cómo funciona para quien la usa**
+1. **Elige plataforma:** Spotify o Netflix.
+2. **Pide tus datos** con la guía paso a paso. En Netflix se descargan al momento. Spotify envía el historial completo por correo en unos días.
+3. **Sube el archivo** tal cual llega, aunque sea el .zip. Se procesa en el navegador y no se envía a ningún sitio.
+4. **Recorre las 7 pantallas:**
+   1. Portada
+   2. Horas totales
+   3. Top 5
+   4. Día y hora favoritos
+   5. Racha más larga
+   6. Dato curioso
+   7. Resumen
 
-Cada pantalla se descarga como imagen de 1080×1350, lista para LinkedIn.
+   Por defecto ves el último año, y puedes cambiar a un año concreto o a todo tu historial.
+5. **Descarga y comparte** cada pantalla como imagen de 1080×1350, o las 7 de golpe.
 
-- **Privacidad comprobable:** no hay servidor, la cabecera CSP impide enviar datos a otros dominios, las fuentes van incluidas en la web y no hay cookies ni analítica. Si desconectas internet después de abrirla, sigue funcionando.
-- **Guía paso a paso** para pedir cada exportación.
-- **Periodo** por defecto del último año, con selector de años y de todo el historial. En Netflix, selector de perfil.
-- **Español e inglés**, modo demo y archivos de ejemplo.
+¿Sin datos todavía? El modo demo enseña la experiencia completa con datos inventados.
+
+**Para qué sirve**
+- *Para quien la usa:* curiosidad y entretenimiento. Tienes tu Wrapped cuando quieras, también de Netflix, sin ceder tus datos a nadie y con imágenes listas para compartir.
+- *Como proyecto:* demuestra el tratamiento de datos reales y desordenados (cuatro formatos de exportación), la visualización y la narrativa con datos, el diseño de interacción pensado para el móvil y para compartir, y una privacidad desde el diseño que se puede comprobar.
+
+**Privacidad comprobable:** no hay servidor y la cabecera CSP impide enviar datos a otros dominios. Las fuentes van incluidas en la web y no hay cookies ni analítica. Si desconectas internet después de abrirla, sigue funcionando.
 
 ```bash
 npm install && npm run dev

@@ -133,12 +133,53 @@ svg { display: block; }
 .privacy-list p { margin: 0; }
 
 .how { margin: 0 0 72px; }
-.how ol { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.how ol { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
 .how li { padding: 24px; border-radius: var(--radius); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
 .how li span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-family: var(--display); font-weight: 800; font-size: 20px; color: #0b0b0f; }
 .how li:nth-child(1) span { background: var(--pink); }
 .how li:nth-child(2) span { background: var(--yellow); }
 .how li:nth-child(3) span { background: var(--cyan); }
+.how li:nth-child(4) span { background: var(--orange); }
+.how li:nth-child(5) span { background: var(--lime); }
+.how h3 { font-size: 20px !important; }
+.how-demo { margin: 18px 0 0; color: var(--fg-dim); font-size: 15px; }
+.linklike { background: none; border: 0; padding: 0; cursor: pointer; color: var(--fg); text-decoration: underline; text-decoration-color: var(--lime); text-underline-offset: 3px; font: inherit; }
+button.navlink { text-decoration: none; color: var(--fg-dim); font-size: 14px; }
+button.navlink:hover { color: var(--fg); }
+
+/* Qué es / para qué sirve */
+.what { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(24px, 5vw, 64px); align-items: start; margin: 24px 0 72px; scroll-margin-top: 90px; }
+.what h2 { font-family: var(--display); font-size: clamp(32px, 4vw, 52px); letter-spacing: -0.04em; line-height: 1; margin: 0 0 18px; }
+.what-intro p { color: var(--fg-dim); font-size: 17px; margin: 0 0 14px; }
+.what-intro .what-platforms { color: var(--fg); padding: 12px 16px; border-radius: 14px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
+.what-platforms b { color: var(--lime); }
+.why-title { font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: var(--fg-dim); margin: 6px 0 14px; }
+.why ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.why li { padding: 20px; border-radius: var(--radius); color: #0b0b0f; }
+.why h4 { font-family: var(--display); font-size: 21px; letter-spacing: -0.025em; line-height: 1.1; margin: 0 0 8px; }
+.why p { margin: 0; font-size: 14.5px; opacity: .85; }
+.why-1 { background: var(--lime); }
+.why-2 { background: var(--yellow); }
+.why-3 { background: var(--cyan); }
+.why-4 { background: var(--pink); color: #fff !important; }
+
+/* Preguntas frecuentes */
+.faq { margin-bottom: 72px; }
+.faq h2, .about h2 { font-family: var(--display); font-size: clamp(28px, 3.4vw, 44px); letter-spacing: -0.035em; line-height: 1; margin: 0 0 24px; }
+.faq-list { display: grid; gap: 10px; max-width: 860px; }
+.faq details { border-radius: 16px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 52px 18px 20px; font-weight: 650; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 24px; font-weight: 400; color: var(--lime); transition: transform .2s; }
+.faq details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.faq details p { margin: 0; padding: 0 20px 18px; color: var(--fg-dim); }
+
+/* Sobre el proyecto */
+.about { margin-bottom: 64px; padding: 28px; border-radius: var(--radius); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); max-width: 860px; }
+.about h2 { font-size: 24px; margin-bottom: 10px; }
+.about p { color: var(--fg-dim); margin: 0 0 14px; }
+.about a { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; text-decoration: none; color: var(--lime); }
+.about a svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .how h3 { font-family: var(--display); font-size: 22px; letter-spacing: -0.02em; margin: 18px 0 4px; }
 .how p { margin: 0; color: var(--fg-dim); }
 
@@ -368,12 +409,14 @@ body[data-view="story"] { overflow: hidden; }
   .hero-art { height: 420px; }
   .stack { width: min(240px, 56%); }
   .privacy-band, .nodata { grid-template-columns: 1fr; }
-  .how ol { grid-template-columns: 1fr; }
+  .how ol { grid-template-columns: 1fr 1fr; }
+  .what { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .topbar nav { gap: 10px; }
   .navlink { display: none; }
   .hero-art { height: 340px; }
+  .how ol, .why ul { grid-template-columns: 1fr; }
   .story-bar .logo { display: none; }
   .story-bar { padding: 8px 10px; }
   .nav-btn { display: none; }
