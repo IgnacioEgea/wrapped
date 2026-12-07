@@ -3,7 +3,7 @@
 // (plataforma, número de pantalla, idioma). Nunca el contenido de tus archivos.
 // Para que no cuente tus propias visitas: abre la web con ?nocontar (y ?contar para deshacerlo).
 
-const WEBSITE_ID = ''; // Website ID de Umami (público). Vacío = no se envía nada.
+const WEBSITE_ID = '1d5217ee-bb3a-4816-8a85-1dec014d2d78'; // Website ID de Umami (público). Vacío = no se envía nada.
 const ENDPOINT = 'https://gateway.umami.is/api/send';
 const PROD_HOST = 'wrapped-three-rho.vercel.app';
 const OPT_OUT = 'umami.disabled';
