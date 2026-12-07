@@ -116,8 +116,8 @@ El mayor punto de abandono no está en la web, sino antes: pedir los datos. Por 
 Decir «no guardamos tus datos» es fácil. Quería que se pudiera **verificar**:
 
 1. **No hay servidor.** Es una web estática. Los archivos, incluido el .zip, se abren y se procesan dentro del navegador.
-2. **El navegador lo impide.** Una política de seguridad (`Content-Security-Policy` con `connect-src 'self'`) bloquea cualquier conexión a otro dominio. Aunque hubiera un error en el código, el navegador no dejaría salir los datos.
-3. **Nada de terceros.** Las fuentes van alojadas en la propia web, y no hay cookies ni analítica.
+2. **El navegador lo impide.** Una política de seguridad (`Content-Security-Policy`) solo permite conexiones a la propia web y al contador de visitas. Aunque hubiera un error en el código, el navegador no dejaría salir los datos a ningún otro sitio.
+3. **Casi nada de terceros.** Las fuentes van alojadas en la propia web y no hay cookies. Lo único externo es un contador anónimo (Umami, sin cookies) para saber qué pantallas y funciones se usan; nunca recibe el contenido de los archivos y respeta la opción «no rastrear» del navegador.
 4. **La prueba del modo avión.** Abres la web, desconectas internet y sigue funcionando.
 
 La privacidad tampoco se esconde en un pie de página. Está en la portada, en el área de subida y en la primera pantalla de cada historia.

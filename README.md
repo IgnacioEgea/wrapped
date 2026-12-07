@@ -6,7 +6,7 @@
 
 ![Six of the seven story screens generated from demo data](docs/screens.png)
 
-Spotify Wrapped comes once a year, only for Spotify, and only on Spotify's terms. **wrapped.** turns the data export that every platform is legally required to give you into a story-style recap, whenever you want. The data never leaves your device: no backend, no accounts, no analytics.
+Spotify Wrapped comes once a year, only for Spotify, and only on Spotify's terms. **wrapped.** turns the data export that every platform is legally required to give you into a story-style recap, whenever you want. The data never leaves your device: no backend, no accounts, no cookies; only an anonymous visit counter.
 
 ---
 
@@ -46,8 +46,8 @@ No data yet? A demo mode with made-up data shows the whole experience.
 Promising privacy is easy. This project tries to make it checkable:
 
 1. **There is no server.** It's a static site. Files are read with the File API and unzipped with `fflate` inside the page.
-2. **The browser enforces it.** A `Content-Security-Policy` header with `connect-src 'self'` blocks any request to another origin, so the page can't send your data elsewhere even by mistake.
-3. **Nothing third-party.** Fonts are self-hosted (no Google Fonts), and there are no cookies or analytics.
+2. **The browser enforces it.** A `Content-Security-Policy` header limits `connect-src` to the site itself plus the anonymous counter, so the page can't send your data anywhere else even by mistake.
+3. **Almost nothing third-party.** Fonts are self-hosted (no Google Fonts) and there are no cookies. The only outside request is a cookieless [Umami](https://umami.is) counter (`src/analytics.js`, about 60 lines) that records which screens and features are used: never file contents or anything that identifies you. It respects Do Not Track / Global Privacy Control.
 4. **Try it offline.** Load the page, turn off your Wi-Fi, and it keeps working.
 
 ## Design notes
@@ -123,7 +123,7 @@ Open Graph tags need an absolute URL. It's filled in automatically on Vercel and
 - *Para quien la usa:* curiosidad y entretenimiento. Tienes tu Wrapped cuando quieras, también de Netflix y YouTube, sin ceder tus datos a nadie y con imágenes listas para compartir.
 - *Como proyecto:* demuestra el tratamiento de datos reales y desordenados (cinco formatos de exportación), la visualización y la narrativa con datos, el diseño de interacción pensado para el móvil y para compartir, y una privacidad desde el diseño que se puede comprobar.
 
-**Privacidad comprobable:** no hay servidor y la cabecera CSP impide enviar datos a otros dominios. Las fuentes van incluidas en la web y no hay cookies ni analítica. Si desconectas internet después de abrirla, sigue funcionando.
+**Privacidad comprobable:** no hay servidor y la cabecera CSP impide enviar datos a otros dominios salvo un contador anónimo de visitas (Umami, sin cookies) que solo registra qué pantallas y funciones se usan. Las fuentes van incluidas en la web. Si desconectas internet después de abrirla, sigue funcionando.
 
 ```bash
 npm install && npm run dev

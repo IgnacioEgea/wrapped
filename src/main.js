@@ -7,6 +7,7 @@ import { computeStats, getPeriods } from './stats.js';
 import { renderScreen, periodLabel, SCREEN_COUNT } from './story.js';
 import { makeSpotifyDemo, makeNetflixDemo, makeYouTubeDemo } from './demo.js';
 import { cardToBlob, shareOrDownload, zipCards, downloadBlob } from './export.js';
+import { track, trackView } from './analytics.js';
 
 const app = document.getElementById('app');
 const state = {
@@ -37,6 +38,10 @@ const icon = {
 
 // ---------- Navegación ----------
 function route() {
+  render();
+  trackView();
+}
+function render() {
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('wrapped') && state.data) return renderStory();
   if (h.startsWith('guia') || h.startsWith('guide')) return renderGuide(h.includes('netflix') ? 'netflix' : h.includes('youtube') ? 'youtube' : 'spotify');
@@ -55,7 +60,7 @@ function langToggle() {
   return `<div class="lang" role="group" aria-label="Idioma / Language"><button data-lang="es" aria-pressed="${l === 'es'}">ES</button><button data-lang="en" aria-pressed="${l === 'en'}">EN</button></div>`;
 }
 function bindLang(root) {
-  root.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); route(); }));
+  root.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); track('idioma', { idioma: b.dataset.lang }); render(); }));
 }
 
 // ---------- Portada ----------
@@ -187,13 +192,16 @@ function bindDrop() {
       if (res.error) {
         status.textContent = t(res.error === 'youtube_html' ? 'drop_error_youtube_html' : 'drop_error');
         status.className = 'drop-status error';
+        track('archivo-error', { motivo: res.error });
         return;
       }
+      track('archivo', { plataforma: res.platform });
       startStory({ ...res, demo: false });
     } catch (e) {
       console.error(e);
       status.textContent = t('drop_error');
       status.className = 'drop-status error';
+      track('archivo-error', { motivo: 'lectura' });
     } finally {
       drop.classList.remove('loading');
     }
@@ -212,11 +220,13 @@ function loadDemo(platform) {
       ? parseText('watch-history.json', JSON.stringify(makeYouTubeDemo()))
       : parseText('ViewingActivity.csv', makeNetflixDemo());
   parsed.events.sort((a, b) => a.t - b.t);
+  track('demo', { plataforma: platform });
   startStory({ platform, events: parsed.events, profiles: parsed.profiles || [], demo: true });
 }
 
 function startStory(data) {
   state.data = data;
+  state.seen = new Set();
   // Perfil con más visionados por defecto
   if (data.profiles && data.profiles.length > 1) {
     const counts = {};
@@ -304,7 +314,7 @@ function renderStory() {
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>`;
   bindLang(app);
-  document.getElementById('period').addEventListener('change', (e) => { state.periodId = e.target.value; state.factIndex = 0; recompute(); showScreen(state.screen, false); });
+  document.getElementById('period').addEventListener('change', (e) => { state.periodId = e.target.value; track('periodo', { periodo: e.target.value.startsWith('y') ? 'año' : e.target.value }); state.factIndex = 0; recompute(); showScreen(state.screen, false); });
   document.getElementById('profile')?.addEventListener('change', (e) => { state.profile = e.target.value; state.factIndex = 0; recompute(); renderStory(); });
   document.getElementById('prev').addEventListener('click', () => go(-1));
   document.getElementById('next').addEventListener('click', () => go(1));
@@ -334,6 +344,10 @@ function go(d) {
 
 function showScreen(i, animate = true, dir = 1) {
   state.screen = i;
+  if (state.seen && !state.seen.has(i)) {
+    state.seen.add(i);
+    track('pantalla', { n: i + 1, plataforma: state.data.platform });
+  }
   const slot = document.getElementById('slot');
   if (!slot) return;
   const s = state.stats;
@@ -371,7 +385,7 @@ function renderActions() {
     <button class="btn btn-primary" id="dl" ${s.empty ? 'disabled' : ''}>${touch ? icon.share : icon.down}${esc(touch ? t('story_share') : t('story_download'))}</button>
     <button class="btn btn-ghost" id="dlall" ${s.empty ? 'disabled' : ''}>${icon.down}${esc(t('story_download_all'))}</button>`;
   el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; showScreen(2, false); }));
-  el.querySelector('#fact')?.addEventListener('click', () => { state.factIndex++; showScreen(5, false); });
+  el.querySelector('#fact')?.addEventListener('click', () => { state.factIndex++; track('otro-dato'); showScreen(5, false); });
   el.querySelector('#dl').addEventListener('click', exportCurrent);
   el.querySelector('#dlall').addEventListener('click', exportAll);
 }
@@ -391,12 +405,15 @@ async function withBusy(fn) {
   finally { state.busy = false; }
 }
 function exportCurrent() {
+  const touch = matchMedia('(pointer: coarse)').matches && navigator.canShare;
+  track(touch ? 'compartir' : 'descargar', { pantalla: state.screen + 1, plataforma: state.data.platform });
   withBusy(async () => {
     const blob = await cardToBlob(renderScreen(state.screen, ctx()));
     await shareOrDownload(blob, `${fileBase()}-${state.screen + 1}.png`, t('brand'));
   });
 }
 function exportAll() {
+  track('descargar-todas', { plataforma: state.data.platform });
   withBusy(async () => {
     const c = ctx();
     const list = Array.from({ length: SCREEN_COUNT }, (_, i) => renderScreen(i, c));
